@@ -1,4 +1,4 @@
-# 🦀 memos-rs
+# memos-rs
 
 > **"Rewriting in Rust for no reason"**  
 > *A high-performance, single-binary, memory-safe reincarnation of [Memos](https://github.com/usememos/memos).*
@@ -11,7 +11,7 @@
 
 ---
 
-## 🧭 Executive Summary & The Hypothesis
+## Executive Summary & Hypothesis
 
 The upstream **Memos** project is a self-hosted, privacy-first micro-blogging and knowledge hub. Its architecture pairs a **Go** backend (historically using gRPC-gateway and recently moving to ConnectRPC) with an embedded **SQLite** database and a **React/TypeScript** Single Page Application (SPA).
 
@@ -23,7 +23,7 @@ This document outlines a **rigorous Cost-Benefit Analysis**, the architectural b
 
 ---
 
-## ⚖️ Serious Cost-Benefit Analysis
+## Cost-Benefit Analysis
 
 ### At a Glance: Go Backend vs. Rust Backend
 
@@ -46,7 +46,7 @@ This document outlines a **rigorous Cost-Benefit Analysis**, the architectural b
 - **The Problem in Go:** Even an idle Go process maintains runtime metadata, goroutine stacks, and GC heap structures. When bursts of requests occur (e.g. bulk note syncing or full-text searches), Go's garbage collector lazily reclaims memory, resulting in memory fragmentation and periodic RSS spikes.
 - **The Rust Solution:** In Rust, memory allocations follow strict Resource Acquisition Is Initialization (RAII). Memory allocated for an incoming HTTP request or database cursor is deallocated immediately upon leaving scope. Idle RSS drops to **sub-8MB**, making `memos-rs` viable on resource-constrained embedded systems, Raspberry Pis, or ultra-low-tier cloud instances.
 
-#### 2. Truly Standalone Single-Binary Deployment (Zero-Docker Requirement)
+#### 2. Standalone Single-Binary Deployment (Zero-Docker Requirement)
 - In the Go/Docker distribution, running Memos requires a container daemon (Docker/Podman), daemon management, and virtual networking overhead.
 - With `memos-rs`, compiling against `x86_64-unknown-linux-musl` or `aarch64-unknown-linux-musl` yields a **single 12–18MB static binary**. By integrating `rust-embed`, the precompiled React/Tailwind frontend is baked directly into the `.rodata` section of the binary. No runtime dependencies, no dynamic libraries, no container daemon necessary.
 
@@ -56,23 +56,23 @@ This document outlines a **rigorous Cost-Benefit Analysis**, the architectural b
 
 ---
 
-### Genuine Engineering Costs & Trade-Offs
+### Engineering Costs & Trade-Offs
 
 #### 1. The Maintenance Tax of Upstream API Drift
-- Upstream Memos is an active project frequently introducing new proto definitions, REST routes, and migration schemas (such as the recent deprecation of `/api/v1` in favor of `/api/memos` and Connect RPCs).
-- **Mitigation:** We restrict scope to maintaining a 100% compliant REST compatibility layer for the official React frontend, decoupling internal Rust architecture from upstream's internal RPC abstractions.
+- Upstream Memos is an active project frequently introducing new proto definitions, REST routes, and migration schemas (such as the deprecation of `/api/v1` in favor of `/api/memos` and Connect RPCs).
+- **Mitigation:** Restrict scope to maintaining a 100% compliant REST compatibility layer for the official React frontend, decoupling internal Rust architecture from upstream's internal RPC abstractions.
 
 #### 2. Compilation Times vs. Developer Velocity
 - Rust's monomorphization, macro expansion, and Link-Time Optimization (LTO) lead to significantly longer compile times compared to `go build`.
-- **Mitigation:** Use `cargo-watch` with `mold`/`lld` during local development, enabling fast incremental builds.
+- **Mitigation:** Use `cargo-watch` with `mold`/`lld` during local development to maintain fast incremental builds.
 
 #### 3. Complexity of Protocol Implementations
 - Rebuilding every auxiliary feature (OAuth2 providers, Webhooks, S3 storage backends, AI transcription integrations) in Rust requires considerable effort.
-- **Strategy:** Prioritize a rock-solid **Core Storage Engine (MVP)** first; non-essential cloud integrations are gated behind optional Cargo feature flags.
+- **Strategy:** Prioritize a solid **Core Storage Engine (MVP)** first; non-essential cloud integrations are gated behind optional Cargo feature flags.
 
 ---
 
-## 🏛️ System Architecture
+## System Architecture
 
 ```mermaid
 flowchart TD
@@ -109,14 +109,14 @@ flowchart TD
 
 ---
 
-## 🗺️ Implementation Roadmap
+## Implementation Roadmap
 
 ```
-[Phase 1: Minimal Viable Daemon] ──▶ [Phase 2: Full Note Engine] ──▶ [Phase 3: Parity & Optimization]
-  • Static asset serving               • Hierarchical tags (#tag/sub)     • Attachments & blob storage
-  • SQLite schema initialization       • SQLite FTS5 search               • SQLite WAL concurrency tuning
-  • Core CRUD (/api/memos)             • Note relations & checklists      • Automated CI & musl release builds
-  • Personal Access Token (PAT) auth   • Visibility controls (PUBLIC/PRIV) • Benchmark report (Go vs. Rust)
+[Phase 1: Minimal Viable Daemon] ---> [Phase 2: Full Note Engine] ---> [Phase 3: Parity & Optimization]
+  * Static asset serving                * Hierarchical tags (#tag/sub)      * Attachments & blob storage
+  * SQLite schema initialization        * SQLite FTS5 search                * SQLite WAL concurrency tuning
+  * Core CRUD (/api/memos)              * Note relations & checklists       * Automated CI & musl release builds
+  * Personal Access Token (PAT) auth    * Visibility controls (PUBLIC/PRIV) * Benchmark report (Go vs. Rust)
 ```
 
 ### Milestone Checklist
@@ -139,7 +139,7 @@ flowchart TD
 
 ---
 
-## 🚀 Development Quickstart
+## Development Quickstart
 
 ### Prerequisites
 - [Rust toolchain](https://rustup.rs/) (Rust 1.80+ recommended)
@@ -158,7 +158,7 @@ cargo run --release -- --port 5230 --data ~/.memos
 
 ---
 
-## 📜 Credits & License
+## Credits & License
 
 - Original project and React frontend by the [Memos Authors & Community](https://github.com/usememos/memos) under the **MIT License**.
 - `memos-rs` is an architectural fork maintained by [@IovAnto](https://github.com/IovAnto).
